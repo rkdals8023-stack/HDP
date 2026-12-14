@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전기정비 툴킷 | 바이브코딩 결과물 1 · 김강민</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#0f1216;--surface:#171b21;--surface-2:#1e232b;--line:#2a313b;
+    --text:#e8ecf1;--muted:#9aa4b2;--accent:#ff6a1a;--accent-2:#ffb15c;
+    --ok:#3ddc84;--ng:#ff5c5c;--radius:16px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* 상단바 */
+  nav{position:sticky;top:0;z-index:50;background:rgba(15,18,22,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+  .home{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;
+    background:var(--accent);color:#fff;font-weight:700;font-size:14px;
+    transition:transform .08s,background .15s;-webkit-tap-highlight-color:transparent}
+  .home:hover{background:#ff7d38}
+  .home:active{transform:scale(.95)}
+  .crumb{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crumb b{color:var(--text)}
+
+  header.top{padding:44px 0 20px}
+  .eyebrow{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.12em}
+  header h1{font-size:clamp(28px,4.5vw,42px);font-weight:800;letter-spacing:-.03em;margin:6px 0 8px}
+  header p{color:var(--muted);max-width:720px}
+
+  /* 탭 */
+  .tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;margin:22px 0 26px;width:max-content;max-width:100%;overflow-x:auto}
+  .tab{border:0;background:transparent;padding:10px 18px;border-radius:10px;font-weight:600;font-size:15px;color:var(--muted);
+    cursor:pointer;white-space:nowrap;transition:background .12s,color .12s,transform .08s;-webkit-tap-highlight-color:transparent}
+  .tab:hover{color:var(--text)}
+  .tab:active{transform:scale(.95)}
+  .tab.on{background:var(--accent);color:#fff}
+  .panel{display:none}
+  .panel.on{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+
+  /* 공식 필터 */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .chip{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;
+    color:var(--muted);cursor:pointer;transition:.12s;-webkit-tap-highlight-color:transparent}
+  .chip:active{transform:scale(.94)}
+  .chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .search{flex:1;min-width:180px;max-width:300px;margin-left:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;outline:none}
+  .search:focus{border-color:var(--accent)}
+
+  .calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .calc h3{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .calc .cat{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,106,26,.12);color:var(--accent-2)}
+  .formula{font-family:var(--mono);font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;margin:12px 0;color:var(--accent-2);white-space:pre-wrap;line-height:1.6}
+  .desc{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:12px;color:var(--muted);font-weight:600}
+  .ibox{display:flex;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;transition:border-color .12s}
+  .ibox:focus-within{border-color:var(--accent)}
+  .ibox input,.ibox select{flex:1;min-width:0;background:transparent;border:0;outline:none;padding:9px 10px;font-size:15px}
+  .ibox select{cursor:pointer}
+  .ibox select option{background:var(--surface-2)}
+  .ibox .u{padding-right:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .results{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:6px}
+  .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+  .r span:first-child{color:var(--muted)}
+  .r b{font-family:var(--mono);font-weight:600}
+  .r.hl b{color:var(--accent);font-size:18px}
+  .r.ok b{color:var(--ok)}
+  .r.ng b{color:var(--ng)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;padding:8px 10px;border-left:3px solid var(--line);background:rgba(255,255,255,.02);border-radius:4px}
+
+  /* 품셈 */
+  .ps-top{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+  .ps-top h3,.ps-table-card h3{font-size:16px;font-weight:700;margin-bottom:12px}
+  .rates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .warn{font-size:12.5px;color:#ffd2b3;background:rgba(255,106,26,.08);border:1px solid rgba(255,106,26,.25);border-radius:10px;padding:10px 12px;margin-top:12px}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;min-width:900px;font-size:14px}
+  th{background:var(--surface-2);color:var(--muted);font-weight:600;font-size:12.5px;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  td input,td select{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:14px;outline:none}
+  td input:focus,td select:focus{border-color:var(--accent)}
+  td select option{background:var(--surface-2)}
+  td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+  .del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:6px}
+  .del:hover{color:var(--ng);background:rgba(255,92,92,.1)}
+  .del:active{transform:scale(.9)}
+  .ps-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface-2);font-weight:600;font-size:14px;cursor:pointer;transition:transform .08s,background .12s,border-color .12s;-webkit-tap-highlight-color:transparent}
+  .btn:hover{border-color:#3a4350}
+  .btn:active{transform:scale(.95)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#ff7d38}
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  .sum{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .sum span{font-size:12px;color:var(--muted)}
+  .sum b{display:block;font-family:var(--mono);font-size:20px;margin-top:4px}
+  .sum.main{background:linear-gradient(135deg,#2a1608,var(--surface-2));border-color:#5a3214}
+  .sum.main b{color:var(--accent)}
+  .by-job{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+  .by-job .tag{font-size:12.5px;padding:6px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line)}
+  .by-job .tag b{font-family:var(--mono);color:var(--accent-2);margin-left:4px}
+
+  /* 공학용 계산기 */
+  .calc-wrap{display:grid;grid-template-columns:minmax(0,460px) 1fr;gap:16px;align-items:start}
+  .scr{background:#0a0c0f;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;min-height:112px;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+  .scr .mode{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .scr .mode b{color:var(--accent-2)}
+  .scr .expr{font-family:var(--mono);font-size:20px;text-align:right;word-break:break-all;min-height:30px}
+  .scr .prev{font-family:var(--mono);font-size:30px;font-weight:700;text-align:right;color:var(--accent);word-break:break-all;min-height:40px}
+  .scr .prev.err{color:var(--ng);font-size:16px}
+  .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .k{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;height:52px;font-size:16px;font-weight:600;
+    cursor:pointer;transition:transform .06s,background .1s;user-select:none;-webkit-tap-highlight-color:transparent}
+  .k:hover{background:#262c35}
+  .k:active,.k.press{transform:scale(.93);background:#2e3540}
+  .k.fn{font-size:14px;color:#c9d1db;background:var(--surface)}
+  .k.op{color:var(--accent-2)}
+  .k.num{background:#232932;font-size:19px}
+  .k.eq{background:var(--accent);border-color:var(--accent);color:#fff;font-size:22px}
+  .k.eq:hover{background:#ff7d38}
+  .k.clr{color:var(--ng)}
+  .k.on{background:rgba(255,106,26,.15);border-color:var(--accent);color:var(--accent-2)}
+  .hist h3{font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .hist ul{list-style:none;display:grid;gap:6px;max-height:420px;overflow:auto}
+  .hist li{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);cursor:pointer;transition:.1s}
+  .hist li:hover{border-color:var(--accent)}
+  .hist li:active{transform:scale(.98)}
+  .hist .he{font-family:var(--mono);font-size:13px;color:var(--muted);word-break:break-all}
+  .hist .hr{font-family:var(--mono);font-size:17px;font-weight:700}
+  .hist .empty{color:var(--muted);font-size:14px;padding:10px 0}
+  .tip{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.7}
+  .tip code{font-family:var(--mono);background:var(--bg);padding:1px 6px;border-radius:5px;color:var(--accent-2)}
+
+  footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:120;background:var(--surface-2);border:1px solid var(--line);
+    padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .ps-top,.calc-wrap{grid-template-columns:1fr}
+    .summary{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .crumb{display:none}
+    header.top{padding:28px 0 10px}
+    .calc-grid{grid-template-columns:1fr}
+    .rates{grid-template-columns:1fr 1fr}
+    .search{max-width:none;margin-left:0}
+    .card{padding:18px}
+    .k{height:50px}
+    .tabs{width:100%}
+    .tab{flex:1;padding:10px 8px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="home" id="homeBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      메인
+    </a>
+    <div class="crumb">김강민 포트폴리오 / <b>바이브코딩 결과물 1</b></div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">VIBE CODING 01</div>
+    <h1>전기정비 툴킷</h1>
+    <p>현장에서 자주 쓰는 전기 공식 계산, 공사 품셈 자동계산, 공학용 계산기를 한 화면에 모았습니다. 값을 바꾸면 결과가 바로 계산됩니다.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="formula">⚡ 공식 계산</button>
+    <button class="tab" data-tab="pumsem">📋 품셈 계산</button>
+    <button class="tab" data-tab="sci">🧮 공학용 계산기</button>
+  </div>
+
+  <!-- 1. 공식 계산 -->
+  <section class="panel on" id="formula">
+    <div class="toolbar" id="chips"></div>
+    <div class="calc-grid" id="calcGrid"></div>
+  </section>
+
+  <!-- 2. 품셈 계산 -->
+  <section class="panel" id="pumsem">
+    <div class="ps-top">
+      <div class="card">
+        <h3>① 직종별 노임단가 (원/인)</h3>
+        <div class="rates" id="rates"></div>
+        <div class="warn">노임단가는 반기마다 바뀝니다. <b>전기공사 종합정보시스템 → 기술정보 → 원가계산자료 → 시중노임단가</b>에서 현재 적용 단가를 확인해 입력해 주세요. 입력한 값은 이 브라우저에 저장됩니다.</div>
+      </div>
+      <div class="card">
+        <h3>② 공통 조건</h3>
+        <div class="fields">
+          <div class="field"><label>할증률 (고소·위험 등 합산)</label>
+            <div class="ibox"><input type="number" id="halj" value="0" step="any"><span class="u">%</span></div></div>
+          <div class="field"><label>공구손료 (인력품 대비)</label>
+            <div class="ibox"><input type="number" id="tool" value="3" step="any"><span class="u">%</span></div></div>
+          <div class="field full"><label>공사명</label>
+            <div class="ibox"><input type="text" id="pname" placeholder="예) 고로 #2 송풍기 전동기 교체"></div></div>
+        </div>
+        <div class="note">인공 = 수량 × 단위품(인) × (1 + 할증률)<br>노무비 = 인공 × 노임단가, 공구손료 = 노무비 × 공구손료율</div>
+      </div>
+    </div>
+
+    <div class="card ps-table-card">
+      <h3>③ 작업 내역</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:22%">공종 / 품명</th><th style="width:12%">규격</th><th style="width:7%">단위</th><th style="width:9%">수량</th>
+            <th style="width:14%">직종</th><th style="width:9%">단위품(인)</th><th style="width:9%;text-align:right">인공</th><th style="width:13%;text-align:right">노무비(원)</th><th style="width:5%"></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="ps-actions">
+        <div class="ibox" style="min-width:240px;flex:1;max-width:360px">
+          <select id="preset"><option value="">예시 품목 불러오기…</option></select>
+        </div>
+        <button class="btn" id="addPreset">＋ 예시 추가</button>
+        <button class="btn" id="addRow">＋ 빈 행 추가</button>
+        <button class="btn" id="csvBtn">⬇ CSV 저장</button>
+        <button class="btn" id="resetRows">초기화</button>
+      </div>
+      <div class="warn" style="margin-top:0">예시 품목의 <b>단위품(인) 값은 입력 예시</b>입니다. 실제 내역 작성 시에는 현행 <b>전기부문 표준품셈</b>의 해당 항목 값으로 수정해 사용하세요. 표 안의 모든 칸은 직접 고칠 수 있습니다.</div>
+
+      <div class="summary">
+        <div class="sum"><span>총 인공</span><b id="sMH">0</b></div>
+        <div class="sum"><span>노무비</span><b id="sLab">0</b></div>
+        <div class="sum"><span>공구손료</span><b id="sTool">0</b></div>
+        <div class="sum main"><span>노무비 합계</span><b id="sTot">0</b></div>
+      </div>
+      <div class="by-job" id="byJob"></div>
+    </div>
+  </section>
+
+  <!-- 3. 공학용 계산기 -->
+  <section class="panel" id="sci">
+    <div class="calc-wrap">
+      <div class="card">
+        <div class="scr">
+          <div class="mode"><span>각도 <b id="modeTxt">DEG</b></span><span id="ansTxt">ANS = 0</span></div>
+          <div class="expr" id="expr"></div>
+          <div class="prev" id="prev">0</div>
+        </div>
+        <div class="keys" id="keys"></div>
+      </div>
+      <div class="card hist">
+        <h3>계산 기록 <button class="btn" id="clrHist" style="padding:6px 12px;font-size:13px">지우기</button></h3>
+        <ul id="histList"><li class="empty" style="cursor:default;border:0;background:none">아직 기록이 없습니다.</li></ul>
+        <div class="tip">
+          키보드 입력 가능: 숫자, <code>+ - * / ^ ( )</code>, <code>Enter</code> 계산, <code>Backspace</code> 지우기, <code>Esc</code> 전체 삭제<br>
+          예) <code>37000/(√3×380×0.85×0.92)</code> → 3상 37kW 전동기 전류<br>
+          예) <code>sin(30)</code> = 0.5 (DEG 모드), 기록을 누르면 수식을 다시 불러옵니다.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 김강민 · 현대제철 고로정비팀</span>
+    <a href="index.html" class="btn">← 메인으로 돌아가기</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 공통 ---------- */
+const $=s=>document.querySelector(s);
+const SQ3=Math.sqrt(3);
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+function fmt(v,d=3){
+  if(typeof v==='string') return v;
+  if(v===undefined||v===null||!isFinite(v)) return '—';
+  return v.toLocaleString('ko-KR',{maximumFractionDigits:d});
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1500)}
+
+/* 탭 */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));
+  history.replaceState(null,'','#'+b.dataset.tab);
+}));
+if(location.hash){const t=document.querySelector(`.tab[data-tab="${location.hash.slice(1)}"]`);if(t)t.click()}
+
+/* ---------- 1. 공식 계산 ---------- */
+const STD_SIZES=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630];
+const has=v=>typeof v==='number'&&!isNaN(v);
+
+const CALCS=[
+ {cat:'기본',title:'옴의 법칙',formula:'V = I × R\nP = V × I',
+  desc:'세 칸 중 두 칸만 입력하면 빈 칸을 계산합니다.',
+  inputs:[{k:'V',l:'전압',u:'V',v:220},{k:'I',l:'전류',u:'A',v:10},{k:'R',l:'저항',u:'Ω',v:''}],
+  calc:({V,I,R})=>{
+    if(has(V)&&has(I)&&!has(R)) R=V/I;
+    else if(has(V)&&has(R)&&!has(I)) I=V/R;
+    else if(has(I)&&has(R)&&!has(V)) V=I*R;
+    return [{l:'전압 V',v:V,u:'V'},{l:'전류 I',v:I,u:'A'},{l:'저항 R',v:R,u:'Ω'},{l:'전력 P',v:V*I,u:'W',hl:1}];
+  }},
+ {cat:'기본',title:'전력 계산 (단상/3상)',formula:'단상: S = V·I\n3상: S = √3·V·I\nP = S·cosθ,  Q = S·sinθ',
+  inputs:[{k:'ph',l:'방식',type:'select',opts:['3상','단상']},{k:'V',l:'선간전압',u:'V',v:380},{k:'I',l:'전류',u:'A',v:50},{k:'pf',l:'역률 cosθ',u:'',v:0.85}],
+  calc:({ph,V,I,pf})=>{
+    const S=(ph==='3상'?SQ3:1)*V*I/1000, P=S*pf, Q=S*Math.sqrt(Math.max(0,1-pf*pf));
+    return [{l:'피상전력 S',v:S,u:'kVA'},{l:'유효전력 P',v:P,u:'kW',hl:1},{l:'무효전력 Q',v:Q,u:'kvar'}];
+  }},
+ {cat:'전동기',title:'전동기 정격전류',formula:'3상: I = P×1000 / (√3·V·cosθ·η)\n단상: I = P×1000 / (V·cosθ·η)',
+  inputs:[{k:'ph',l:'방식',type:'select',opts:['3상','단상']},{k:'P',l:'정격출력',u:'kW',v:37},{k:'V',l:'전압',u:'V',v:380},{k:'pf',l:'역률',u:'',v:0.85},{k:'ef',l:'효율',u:'',v:0.92}],
+  calc:({ph,P,V,pf,ef})=>{
+    const I=P*1000/((ph==='3상'?SQ3:1)*V*pf*ef);
+    return [{l:'정격전류',v:I,u:'A',hl:1},{l:'입력 피상전력',v:P/(pf*ef),u:'kVA'},{l:'직입기동 전류 (약 6배, 참고)',v:I*6,u:'A'},{l:'마력 환산',v:P/0.746,u:'HP'}];
+  }},
+ {cat:'전동기',title:'동기속도 · 슬립',formula:'Ns = 120·f / P\ns = (Ns − N) / Ns × 100',
+  inputs:[{k:'f',l:'주파수',u:'Hz',v:60},{k:'p',l:'극수',u:'극',v:4},{k:'N',l:'실측 회전수',u:'rpm',v:1750}],
+  calc:({f,p,N})=>{const Ns=120*f/p;return [{l:'동기속도 Ns',v:Ns,u:'rpm',hl:1},{l:'슬립 s',v:has(N)?(Ns-N)/Ns*100:NaN,u:'%'}]}},
+ {cat:'전동기',title:'전동기 토크',formula:'T = 9550 × P / N   [N·m]\nT[kgf·m] = T[N·m] / 9.80665',
+  inputs:[{k:'P',l:'출력',u:'kW',v:37},{k:'N',l:'회전수',u:'rpm',v:1750}],
+  calc:({P,N})=>{const T=9550*P/N;return [{l:'토크',v:T,u:'N·m',hl:1},{l:'토크',v:T/9.80665,u:'kgf·m'}]}},
+ {cat:'전동기',title:'권선 온도 추정 (저항법, 동선)',formula:'t₂ = R₂/R₁ × (234.5 + t₁) − 234.5\nR₇₅ = R₁ × (234.5 + 75)/(234.5 + t₁)',
+  desc:'냉간 저항과 운전 직후(열간) 저항으로 권선 평균온도를 추정합니다.',
+  inputs:[{k:'R1',l:'냉간 저항 R₁',u:'Ω',v:0.52},{k:'t1',l:'냉간 온도 t₁',u:'℃',v:20},{k:'R2',l:'열간 저항 R₂',u:'Ω',v:0.62},{k:'ta',l:'주위 온도',u:'℃',v:25}],
+  calc:({R1,t1,R2,ta})=>{const t2=R2/R1*(234.5+t1)-234.5;
+    return [{l:'권선 온도 t₂',v:t2,u:'℃',hl:1},{l:'온도 상승',v:has(ta)?t2-ta:NaN,u:'K'},{l:'75℃ 환산 저항',v:R1*(309.5)/(234.5+t1),u:'Ω'}]}},
+ {cat:'전동기',title:'3상 전압 불평형률',formula:'불평형률 = 평균과의 최대편차 / 평균전압 × 100',
+  inputs:[{k:'a',l:'V_RS',u:'V',v:380},{k:'b',l:'V_ST',u:'V',v:375},{k:'c',l:'V_TR',u:'V',v:384}],
+  calc:({a,b,c})=>{const avg=(a+b+c)/3,dev=Math.max(Math.abs(a-avg),Math.abs(b-avg),Math.abs(c-avg)),u=dev/avg*100;
+    return [{l:'평균 전압',v:avg,u:'V'},{l:'최대 편차',v:dev,u:'V'},{l:'불평형률',v:u,u:'%',hl:1},
+      {l:'판정',v:u<=1?'양호':(u<=5?'주의 (출력 저감 검토)':'운전 부적합'),cls:u<=1?'ok':'ng'}]},
+  note:'NEMA MG1 기준: 1%를 넘으면 전동기 출력 저감을 검토하고, 5%를 넘으면 운전을 권장하지 않습니다.'},
+ {cat:'배선',title:'전압강하 · 전선 굵기',formula:'e = K × L × I / (1000 × A)\n단상2선 K=35.6, 3상3선 K=30.8\n단상3선·3상4선 K=17.8 (상전압 기준)',
+  inputs:[{k:'m',l:'배선 방식',type:'select',opts:['3상3선 (K=30.8)','단상2선 (K=35.6)','단상3선·3상4선 (K=17.8)'],full:1},
+    {k:'L',l:'선로 길이 (편도)',u:'m',v:100},{k:'I',l:'부하 전류',u:'A',v:50},{k:'A',l:'전선 굵기',u:'㎟',v:35},
+    {k:'V',l:'기준 전압',u:'V',v:380},{k:'al',l:'허용 전압강하',u:'%',v:5}],
+  calc:({m,L,I,A,V,al})=>{
+    const K=m.startsWith('3상3선')?30.8:m.startsWith('단상2선')?35.6:17.8;
+    const e=K*L*I/(1000*A), p=e/V*100, need=K*L*I/(1000*V*al/100);
+    const rec=STD_SIZES.find(s=>s>=need);
+    return [{l:'전압강하 e',v:e,u:'V'},{l:'전압강하율',v:p,u:'%',hl:1},
+      {l:'판정',v:p<=al?'허용 범위 이내':'허용 초과',cls:p<=al?'ok':'ng'},
+      {l:'허용 기준 만족 최소 굵기',v:need,u:'㎟'},{l:'추천 표준 규격',v:rec?rec+' ㎟':'630㎟ 초과',cls:'hl'}];
+  },
+  note:'KEC 232.3.9 수용가설비 전압강하: 저압 직접수전 시 조명 3%·기타 5%, 고압 이상 수전 시 조명 6%·기타 8%. 단상3선·3상4선은 기준 전압에 상전압(대지전압)을 넣으세요. 허용전류는 별도로 확인해야 합니다.'},
+ {cat:'설비',title:'역률 개선 콘덴서 용량',formula:'Qc = P × (tanθ₁ − tanθ₂)   [kvar]\nC = Qc / (3 · 2πf · V²)   [Δ결선 1상]',
+  inputs:[{k:'P',l:'부하 유효전력',u:'kW',v:100},{k:'p1',l:'개선 전 역률',u:'',v:0.75},{k:'p2',l:'목표 역률',u:'',v:0.95},{k:'V',l:'선간전압',u:'V',v:380},{k:'f',l:'주파수',u:'Hz',v:60}],
+  calc:({P,p1,p2,V,f})=>{const t=x=>Math.sqrt(1-x*x)/x;const Q=P*(t(p1)-t(p2));const C=Q*1000/(3*2*Math.PI*f*V*V)*1e6;
+    return [{l:'필요 콘덴서 용량',v:Q,u:'kvar',hl:1},{l:'Δ결선 1상당 정전용량',v:C,u:'μF'},{l:'개선 후 피상전력',v:P/p2,u:'kVA'},{l:'피상전력 감소',v:P/p1-P/p2,u:'kVA'}]}},
+ {cat:'설비',title:'변압기 정격 · 단락전류',formula:'In = kVA × 1000 / (√3 × V)\nIs = In × 100 / %Z',
+  inputs:[{k:'S',l:'변압기 용량',u:'kVA',v:1000},{k:'V',l:'2차 선간전압',u:'V',v:380},{k:'z',l:'%임피던스',u:'%',v:5}],
+  calc:({S,V,z})=>{const In=S*1000/(SQ3*V),Is=In*100/z;
+    return [{l:'2차 정격전류',v:In,u:'A'},{l:'3상 단락전류',v:Is/1000,u:'kA',hl:1},{l:'단락용량',v:S*100/z/1000,u:'MVA'}]},
+  note:'선로 임피던스를 무시한 변압기 2차 단자 기준 값입니다. 차단기 정격차단전류는 이 값 이상으로 선정합니다.'},
+ {cat:'측정',title:'저압전로 절연저항 판정',formula:'KEC 132 전로의 절연저항',
+  inputs:[{k:'c',l:'전로 사용전압',type:'select',opts:['FELV, 500V 이하','SELV · PELV','500V 초과'],full:1},{k:'m',l:'측정값',u:'MΩ',v:5}],
+  calc:({c,m})=>{const t={'SELV · PELV':[250,0.5],'FELV, 500V 이하':[500,1.0],'500V 초과':[1000,1.0]}[c];
+    return [{l:'DC 시험전압',v:t[0],u:'V'},{l:'기준 절연저항',v:t[1],u:'MΩ 이상'},{l:'판정',v:m>=t[1]?'적합':'부적합',cls:m>=t[1]?'ok':'ng'}]},
+  note:'SELV·PELV는 1차·2차가 전기적으로 절연된 회로, FELV는 1차·2차가 절연되지 않은 회로입니다. 측정 전 서지보호장치 등은 분리하세요.'},
+ {cat:'측정',title:'저항 직렬 · 병렬 합성',formula:'직렬: R = R₁ + R₂ + …\n병렬: 1/R = 1/R₁ + 1/R₂ + …',
+  inputs:[{k:'list',l:'저항값 (쉼표로 구분, Ω)',type:'text',v:'10, 20, 30',full:1}],
+  calc:({list})=>{const a=String(list).split(/[,\s]+/).map(Number).filter(x=>x>0);
+    return [{l:'개수',v:a.length,u:'개'},{l:'직렬 합성',v:a.reduce((s,x)=>s+x,0),u:'Ω',hl:1},{l:'병렬 합성',v:a.length?1/a.reduce((s,x)=>s+1/x,0):NaN,u:'Ω',hl:1}]}},
+ {cat:'기본',title:'전력량 · 전기요금',formula:'W = P × 부하율 × 시간 × 일수\n요금 = W × 단가',
+  inputs:[{k:'P',l:'설비 용량',u:'kW',v:37},{k:'lf',l:'부하율',u:'%',v:80},{k:'h',l:'일 가동시간',u:'h',v:24},{k:'d',l:'가동 일수',u:'일',v:30},{k:'c',l:'전력량 단가',u:'원/kWh',v:150}],
+  calc:({P,lf,h,d,c})=>{const W=P*lf/100*h*d;return [{l:'사용 전력량',v:W,u:'kWh',hl:1},{l:'예상 전력량요금',v:W*c,u:'원',hl:1}]},
+  note:'기본요금, 계절·시간대별 단가, 부가세 등은 포함하지 않은 단순 추정입니다.'},
+ {cat:'기본',title:'단위 환산',formula:'1 HP = 0.746 kW\n1 kgf·m = 9.80665 N·m\n1 kWh = 860 kcal',
+  inputs:[{k:'t',l:'환산 종류',type:'select',opts:['kW → HP','HP → kW','kgf·m → N·m','N·m → kgf·m','kWh → kcal','℃ → ℉'],full:1},{k:'x',l:'값',u:'',v:1,full:1}],
+  calc:({t,x})=>{const m={'kW → HP':[x/0.746,'HP'],'HP → kW':[x*0.746,'kW'],'kgf·m → N·m':[x*9.80665,'N·m'],'N·m → kgf·m':[x/9.80665,'kgf·m'],'kWh → kcal':[x*860,'kcal'],'℃ → ℉':[x*9/5+32,'℉']}[t];
+    return [{l:'결과',v:m[0],u:m[1],hl:1}]}},
+];
+
+const cats=['전체',...new Set(CALCS.map(c=>c.cat))];
+let curCat='전체';
+function buildChips(){
+  const box=$('#chips');
+  box.innerHTML=cats.map(c=>`<button class="chip ${c===curCat?'on':''}" data-c="${c}">${c}</button>`).join('')+
+    '<input class="search" id="q" placeholder="공식 검색 (예: 전압강하)">';
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{curCat=b.dataset.c;box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));filter()});
+  $('#q').oninput=filter;
+}
+function filter(){
+  const q=($('#q').value||'').trim().toLowerCase();
+  document.querySelectorAll('.calc').forEach((el,i)=>{
+    const c=CALCS[i];
+    const okCat=curCat==='전체'||c.cat===curCat;
+    const okQ=!q||(c.title+c.formula+(c.desc||'')).toLowerCase().includes(q);
+    el.style.display=okCat&&okQ?'':'none';
+  });
+}
+function buildCalcs(){
+  const grid=$('#calcGrid');
+  CALCS.forEach((c,i)=>{
+    const el=document.createElement('div');el.className='card calc';
+    el.innerHTML=`<h3>${c.title}<span class="cat">${c.cat}</span></h3>
+      <div class="formula">${c.formula}</div>${c.desc?`<div class="desc">${c.desc}</div>`:''}
+      <div class="fields">${c.inputs.map(f=>`
+        <div class="field ${f.full?'full':''}"><label>${f.l}</label><div class="ibox">
+        ${f.type==='select'?`<select data-k="${f.k}">${f.opts.map(o=>`<option>${o}</option>`).join('')}</select>`
+          :`<input data-k="${f.k}" type="${f.type==='text'?'text':'number'}" step="any" inputmode="${f.type==='text'?'text':'decimal'}" value="${f.v}">`}
+        ${f.u?`<span class="u">${f.u}</span>`:''}</div></div>`).join('')}</div>
+      <div class="results"></div>${c.note?`<div class="note">${c.note}</div>`:''}`;
+    grid.appendChild(el);
+    const run=()=>{
+      const v={};
+      el.querySelectorAll('[data-k]').forEach(inp=>{
+        const f=c.inputs.find(x=>x.k===inp.dataset.k);
+        v[inp.dataset.k]=(f.type==='select'||f.type==='text')?inp.value:(inp.value===''?NaN:parseFloat(inp.value));
+      });
+      let out;try{out=c.calc(v)}catch(e){out=[]}
+      el.querySelector('.results').innerHTML=out.map(r=>`<div class="r ${r.hl?'hl':''} ${r.cls||''}"><span>${r.l}</span><b>${fmt(r.v)}${r.u&&typeof r.v!=='string'?' '+r.u:''}</b></div>`).join('');
+    };
+    el.addEventListener('input',run);el.addEventListener('change',run);run();
+  });
+}
+buildChips();buildCalcs();
+
+/* ---------- 2. 품셈 계산 ---------- */
+const JOBS=['내선전공','저압케이블전공','고압케이블전공','플랜트전공','계장공','보통인부'];
+// 예시 품목 — 단위품(인)은 입력 예시값이며 실제 적용 시 현행 표준품셈으로 수정
+const PRESETS=[
+ {n:'강제전선관 배관',s:'16C',u:'m',j:'내선전공',q:0.08},
+ {n:'강제전선관 배관',s:'28C',u:'m',j:'내선전공',q:0.12},
+ {n:'케이블트레이 설치',s:'W300',u:'m',j:'내선전공',q:0.15},
+ {n:'저압 CV 케이블 포설',s:'3C 16㎟',u:'m',j:'저압케이블전공',q:0.03},
+ {n:'저압 CV 케이블 포설',s:'3C 95㎟',u:'m',j:'저압케이블전공',q:0.06},
+ {n:'케이블 단말처리',s:'저압 3C 95㎟',u:'개소',j:'저압케이블전공',q:0.25},
+ {n:'고압 케이블 포설',s:'6.6kV 3C 95㎟',u:'m',j:'고압케이블전공',q:0.08},
+ {n:'3상 유도전동기 교체',s:'37kW',u:'대',j:'플랜트전공',q:2.0},
+ {n:'배선용 차단기 교체',s:'3P 225AF',u:'개',j:'내선전공',q:0.5},
+ {n:'전동기 제어반 설치',s:'MCC 1면',u:'면',j:'내선전공',q:3.0},
+ {n:'계장 신호선 결선',s:'2C 1.5㎟',u:'개소',j:'계장공',q:0.05},
+ {n:'접지봉 매설',s:'Φ14×1000',u:'개',j:'내선전공',q:0.2},
+ {n:'자재 운반 및 정리',s:'',u:'식',j:'보통인부',q:1.0},
+];
+let rates=store.get('hdp1_rates',Object.fromEntries(JOBS.map(j=>[j,''])));
+let rows=store.get('hdp1_rows',[{...PRESETS[7],qty:1},{...PRESETS[4],qty:60},{...PRESETS[5],qty:2}]);
+const opts=store.get('hdp1_opts',{halj:0,tool:3,pname:''});
+$('#halj').value=opts.halj;$('#tool').value=opts.tool;$('#pname').value=opts.pname;
+
+$('#rates').innerHTML=JOBS.map(j=>`<div class="field"><label>${j}</label><div class="ibox">
+  <input type="number" step="1" inputmode="numeric" data-job="${j}" value="${rates[j]??''}" placeholder="단가 입력"><span class="u">원</span></div></div>`).join('');
+$('#rates').addEventListener('input',e=>{if(e.target.dataset.job){rates[e.target.dataset.job]=e.target.value;store.set('hdp1_rates',rates);psCalc()}});
+['halj','tool','pname'].forEach(id=>$('#'+id).addEventListener('input',()=>{opts[id]=$('#'+id).value;store.set('hdp1_opts',opts);psCalc()}));
+
+$('#preset').innerHTML+=PRESETS.map((p,i)=>`<option value="${i}">${p.n} ${p.s} (${p.u})</option>`).join('');
+
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderRows(){
+  $('#rows').innerHTML=rows.map((r,i)=>`<tr data-i="${i}">
+    <td><input data-f="n" value="${esc(r.n)}" placeholder="품명"></td>
+    <td><input data-f="s" value="${esc(r.s)}"></td>
+    <td><input data-f="u" value="${esc(r.u)}"></td>
+    <td><input data-f="qty" type="number" step="any" inputmode="decimal" value="${r.qty??''}"></td>
+    <td><select data-f="j">${JOBS.map(j=>`<option ${j===r.j?'selected':''}>${j}</option>`).join('')}</select></td>
+    <td><input data-f="q" type="number" step="any" inputmode="decimal" value="${r.q??''}"></td>
+    <td class="num" data-o="mh">0</td><td class="num" data-o="cost">0</td>
+    <td><button class="del" title="삭제">×</button></td></tr>`).join('')||
+    `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:22px">작업 내역이 없습니다. 예시를 불러오거나 빈 행을 추가하세요.</td></tr>`;
+  psCalc();
+}
+$('#rows').addEventListener('input',e=>{
+  const tr=e.target.closest('tr');if(!tr||!e.target.dataset.f)return;
+  const r=rows[+tr.dataset.i],f=e.target.dataset.f;
+  r[f]=(f==='qty'||f==='q')?parseFloat(e.target.value):e.target.value;
+  store.set('hdp1_rows',rows);psCalc();
+});
+$('#rows').addEventListener('change',e=>{if(e.target.dataset.f==='j'){rows[+e.target.closest('tr').dataset.i].j=e.target.value;store.set('hdp1_rows',rows);psCalc()}});
+$('#rows').addEventListener('click',e=>{
+  if(!e.target.classList.contains('del'))return;
+  rows.splice(+e.target.closest('tr').dataset.i,1);store.set('hdp1_rows',rows);renderRows();
+});
+$('#addPreset').onclick=()=>{
+  const i=$('#preset').value;if(i===''){toast('예시 품목을 먼저 선택하세요');return}
+  rows.push({...PRESETS[i],qty:1});store.set('hdp1_rows',rows);renderRows();toast('추가했습니다');
+};
+$('#preset').onchange=()=>{if($('#preset').value!=='')$('#addPreset').click()};
+$('#addRow').onclick=()=>{rows.push({n:'',s:'',u:'',qty:1,j:'내선전공',q:''});store.set('hdp1_rows',rows);renderRows();
+  const last=$('#rows tr:last-child input');if(last)last.focus()};
+$('#resetRows').onclick=()=>{if(!rows.length)return;rows=[];store.set('hdp1_rows',rows);renderRows();toast('작업 내역을 비웠습니다')};
+
+let lastCalc=null;
+function psCalc(){
+  const h=(parseFloat($('#halj').value)||0)/100, tl=(parseFloat($('#tool').value)||0)/100;
+  let MH=0,LAB=0;const byJob={};let missingRate=false;
+  document.querySelectorAll('#rows tr[data-i]').forEach(tr=>{
+    const r=rows[+tr.dataset.i];
+    const mh=(r.qty||0)*(r.q||0)*(1+h);
+    const rate=parseFloat(rates[r.j]);
+    if(mh>0&&!(rate>0))missingRate=true;
+    const cost=mh*(rate||0);
+    MH+=mh;LAB+=cost;byJob[r.j]=(byJob[r.j]||0)+mh;
+    tr.querySelector('[data-o="mh"]').textContent=fmt(mh,3);
+    tr.querySelector('[data-o="cost"]').textContent=rate>0?fmt(Math.round(cost),0):'단가 미입력';
+    r._mh=mh;r._cost=cost;
+  });
+  const T=LAB*tl;
+  $('#sMH').textContent=fmt(MH,3)+' 인';
+  $('#sLab').textContent=fmt(Math.round(LAB),0)+' 원';
+  $('#sTool').textContent=fmt(Math.round(T),0)+' 원';
+  $('#sTot').textContent=fmt(Math.round(LAB+T),0)+' 원';
+  $('#byJob').innerHTML=Object.entries(byJob).filter(([,v])=>v>0).map(([j,v])=>`<span class="tag">${j}<b>${fmt(v,3)}인</b></span>`).join('')+
+    (missingRate?'<span class="tag" style="color:#ffd2b3;border-color:rgba(255,106,26,.4)">⚠ 노임단가가 비어 있는 직종이 있습니다</span>':'');
+  lastCalc={MH,LAB,T,h,tl};
+}
+$('#csvBtn').onclick=()=>{
+  const c=lastCalc||{MH:0,LAB:0,T:0,h:0,tl:0};
+  const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
+  const lines=[['공사명',$('#pname').value],['할증률(%)',c.h*100],['공구손료율(%)',c.tl*100],[],
+    ['품명','규격','단위','수량','직종','단위품(인)','인공','노임단가','노무비']];
+  rows.forEach(r=>lines.push([r.n,r.s,r.u,r.qty,r.j,r.q,(r._mh||0).toFixed(3),rates[r.j]||'',Math.round(r._cost||0)]));
+  lines.push([],['총 인공','','','','','',c.MH.toFixed(3)],['노무비','','','','','','','',Math.round(c.LAB)],
+    ['공구손료','','','','','','','',Math.round(c.T)],['노무비 합계','','','','','','','',Math.round(c.LAB+c.T)]);
+  const csv='﻿'+lines.map(l=>l.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=($('#pname').value||'품셈계산')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('CSV 파일을 저장했습니다');
+};
+renderRows();
+
+/* ---------- 3. 공학용 계산기 ---------- */
+let expr='',deg=true,ans=0,justEval=false;
+const hist=store.get('hdp1_hist',[]);
+
+function fact(n){if(n<0||!Number.isInteger(n))throw Error('정수만 가능');if(n>170)return Infinity;let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function evaluate(src){
+  const s=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi');
+  const t=[];let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(/\s/.test(ch)){i++;continue}
+    let m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i);
+    if(m){t.push({t:'n',v:parseFloat(m[0])});i+=m[0].length;continue}
+    m=s.slice(i).match(/^[a-z]+/i);
+    if(m){t.push({t:'id',v:m[0].toLowerCase()});i+=m[0].length;continue}
+    if('+-*/^()!%√'.includes(ch)){t.push({t:'op',v:ch});i++;continue}
+    throw Error('알 수 없는 문자');
+  }
+  let p=0;
+  const peek=()=>t[p],next=()=>t[p++],isOp=v=>t[p]&&t[p].t==='op'&&t[p].v===v;
+  const toR=x=>deg?x*Math.PI/180:x, frR=x=>deg?x*180/Math.PI:x;
+  const F={sin:x=>Math.sin(toR(x)),cos:x=>Math.cos(toR(x)),tan:x=>Math.tan(toR(x)),
+    asin:x=>frR(Math.asin(x)),acos:x=>frR(Math.acos(x)),atan:x=>frR(Math.atan(x)),
+    ln:Math.log,log:Math.log10,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp};
+  function expr_(){let v=term();while(isOp('+')||isOp('-')){const o=next().v,r=term();v=o==='+'?v+r:v-r}return v}
+  function term(){let v=unary();
+    while(true){
+      if(isOp('*')||isOp('/')){const o=next().v,r=unary();v=o==='*'?v*r:v/r}
+      else if(peek()&&(peek().t==='n'||peek().t==='id'||isOp('(')||isOp('√'))){v*=unary()}
+      else break}
+    return v}
+  function unary(){if(isOp('-')){next();return -unary()}if(isOp('+')){next();return unary()}return power()}
+  function power(){const b=postfix();if(isOp('^')){next();return Math.pow(b,unary())}return b}
+  function postfix(){let v=primary();while(isOp('!')||isOp('%')){v=next().v==='!'?fact(v):v/100}return v}
+  function primary(){
+    const k=next();if(!k)throw Error('수식이 끝나지 않음');
+    if(k.t==='n')return k.v;
+    if(k.t==='op'&&k.v==='('){const v=expr_();if(isOp(')'))next();return v}
+    if(k.t==='op'&&k.v==='√')return Math.sqrt(postfix());
+    if(k.t==='id'){
+      if(k.v==='pi')return Math.PI;if(k.v==='e')return Math.E;if(k.v==='ans')return ans;
+      if(F[k.v])return F[k.v](isOp('(')?(next(),(()=>{const v=expr_();if(isOp(')'))next();return v})()):power());
+      throw Error('알 수 없는 함수: '+k.v);
+    }
+    throw Error('수식 오류');
+  }
+  const r=expr_();if(p<t.length)throw Error('수식 오류');
+  return r;
+}
+function show(v){
+  if(!isFinite(v))return isNaN(v)?'정의되지 않음':'∞';
+  if(Math.abs(v)<1e-12)v=0;
+  const a=Math.abs(v);
+  if(a!==0&&(a>=1e15||a<1e-9))return v.toExponential(8).replace(/\.?0+e/,'e');
+  return Number(v.toPrecision(12)).toLocaleString('ko-KR',{maximumFractionDigits:10});
+}
+function refresh(){
+  $('#expr').textContent=expr;
+  const pv=$('#prev');
+  if(!expr){pv.textContent='0';pv.classList.remove('err');return}
+  try{pv.textContent=show(evaluate(expr));pv.classList.remove('err')}
+  catch(e){pv.textContent=justEval?e.message:'…';pv.classList.toggle('err',justEval)}
+}
+const KEYS=[
+ ['DEG','mode','fn'],['(','(','fn'],[')',')','fn'],['%','%','fn'],['AC','clear','clr'],
+ ['sin','sin(','fn'],['cos','cos(','fn'],['tan','tan(','fn'],['π','π','fn'],['⌫','back','fn'],
+ ['sin⁻¹','asin(','fn'],['cos⁻¹','acos(','fn'],['tan⁻¹','atan(','fn'],['e','e','fn'],['÷','÷','op'],
+ ['ln','ln(','fn'],['log','log(','fn'],['√','√(','fn'],['x²','^2','fn'],['×','×','op'],
+ ['7','7','num'],['8','8','num'],['9','9','num'],['xʸ','^','fn'],['−','−','op'],
+ ['4','4','num'],['5','5','num'],['6','6','num'],['1/x','^(−1)','fn'],['+','+','op'],
+ ['1','1','num'],['2','2','num'],['3','3','num'],['n!','!','fn'],['√3','√3','fn'],
+ ['0','0','num'],['.','.','num'],['ANS','ANS','fn'],['×10ˣ','×10^','fn'],['=','eq','eq'],
+];
+$('#keys').innerHTML=KEYS.map(([l,a,c])=>`<button class="k ${c}" data-a="${a}" ${a==='mode'?'id="modeKey"':''}>${l}</button>`).join('');
+function press(a){
+  if(a==='clear'){expr='';justEval=false}
+  else if(a==='back'){expr=expr.replace(/(sin|cos|tan|asin|acos|atan|ln|log)\($|ANS$|.$/,'');justEval=false}
+  else if(a==='mode'){deg=!deg;$('#modeTxt').textContent=deg?'DEG':'RAD';$('#modeKey').textContent=deg?'DEG':'RAD';$('#modeKey').classList.toggle('on',!deg)}
+  else if(a==='eq'){
+    if(!expr)return;
+    try{const v=evaluate(expr);if(!isFinite(v)&&isNaN(v))throw Error('정의되지 않음');
+      hist.unshift({e:expr,r:show(v)});if(hist.length>30)hist.pop();store.set('hdp1_hist',hist);
+      ans=v;$('#ansTxt').textContent='ANS = '+show(v);
+      expr=show(v).replace(/,/g,'');justEval=false;renderHist();
+    }catch(e){justEval=true;refresh();return}
+  }
+  else{
+    if(justEval===false&&expr&&/^-?[\d.]+(e[+-]?\d+)?$/i.test(expr)&&lastWasEq&&/^[\d.]/.test(a))expr='';
+    expr+=a;justEval=false;
+  }
+  lastWasEq=(a==='eq');
+  refresh();
+}
+let lastWasEq=false;
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('.k');if(b)press(b.dataset.a)});
+function renderHist(){
+  $('#histList').innerHTML=hist.length?hist.map((h,i)=>`<li data-i="${i}"><div class="he">${esc(h.e)} =</div><div class="hr">${h.r}</div></li>`).join('')
+    :'<li class="empty" style="cursor:default;border:0;background:none">아직 기록이 없습니다.</li>';
+}
+$('#histList').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;expr=hist[+li.dataset.i].e;lastWasEq=false;refresh();toast('수식을 불러왔습니다')});
+$('#clrHist').onclick=()=>{hist.length=0;store.set('hdp1_hist',hist);renderHist()};
+document.addEventListener('keydown',e=>{
+  if(!$('#sci').classList.contains('on'))return;
+  if(e.target.matches('input,select,textarea'))return;
+  const map={'*':'×','/':'÷','-':'−','Enter':'eq','=':'eq','Backspace':'back','Escape':'clear'};
+  let a=null;
+  if(/^[0-9.+()^%!]$/.test(e.key))a=e.key;else if(map[e.key])a=map[e.key];
+  if(!a)return;e.preventDefault();press(a);
+  const btn=[...document.querySelectorAll('.k')].find(b=>b.dataset.a===a);
+  if(btn){btn.classList.add('press');setTimeout(()=>btn.classList.remove('press'),100)}
+});
+renderHist();refresh();
+</script>
+</body>
+</html>
