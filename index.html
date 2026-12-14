@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>김강민 | 현대제철 고로정비팀 포트폴리오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#0f1216;
+    --surface:#171b21;
+    --surface-2:#1e232b;
+    --line:#2a313b;
+    --text:#e8ecf1;
+    --muted:#9aa4b2;
+    --accent:#ff6a1a;      /* 쇳물 오렌지 */
+    --accent-2:#ffb15c;
+    --blue:#4c8dff;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* NAV */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(15,18,22,.82);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .menu{display:flex;gap:4px}
+  .menu a{padding:8px 14px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:500;transition:background .15s,color .15s}
+  .menu a:hover{background:var(--surface-2);color:var(--text)}
+  .menu a:active{transform:scale(.96)}
+
+  /* HERO */
+  .hero{position:relative;padding:96px 0 80px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-40% -10% auto auto;width:620px;height:620px;
+    background:radial-gradient(circle,rgba(255,106,26,.22),transparent 65%);pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;opacity:.25;
+    mask-image:linear-gradient(180deg,#000 0%,transparent 85%);
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 85%);
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+    font-size:13px;color:var(--muted);background:var(--surface);
+  }
+  .badge .live{width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.6)}100%{box-shadow:0 0 0 10px rgba(61,220,132,0)}}
+  .hero h1{font-size:clamp(36px,6vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1.15;margin:22px 0 18px}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:620px}
+  .hero-cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+
+  .btn{
+    position:relative;overflow:hidden;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 22px;border-radius:12px;font-weight:600;font-size:15px;
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    cursor:pointer;transition:transform .08s ease,background .15s,border-color .15s;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .btn:hover{border-color:#3a4350;background:var(--surface-2)}
+  .btn:active{transform:scale(.96)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#ff7d38}
+
+  /* 공통 섹션 */
+  section{padding:72px 0}
+  .sec-head{margin-bottom:32px}
+  .eyebrow{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+  .sec-head h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;letter-spacing:-.03em;margin-top:6px}
+
+  /* 프로필 카드 */
+  .profile{display:grid;grid-template-columns:320px 1fr;gap:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .id-card{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+  .avatar{
+    width:88px;height:88px;border-radius:22px;display:grid;place-items:center;
+    font-size:34px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--accent),#c2410c);
+    box-shadow:0 10px 30px rgba(255,106,26,.3);
+  }
+  .id-card h3{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .id-card .role{color:var(--muted);font-size:15px}
+  .meta{width:100%;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}
+  .meta div{display:flex;justify-content:space-between;font-size:14px}
+  .meta span:first-child{color:var(--muted)}
+  .meta span:last-child{font-weight:600}
+
+  .intro p{color:#c9d1db;font-size:16px;margin-bottom:14px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--muted)}
+
+  /* 담당 업무 */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .task{transition:transform .15s,border-color .15s;cursor:default}
+  .task:hover{transform:translateY(-4px);border-color:#3a4350}
+  .task .ico{
+    width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;
+    background:rgba(255,106,26,.12);color:var(--accent);
+  }
+  .task h4{font-size:17px;font-weight:700;margin-bottom:6px}
+  .task p{font-size:14px;color:var(--muted)}
+
+  /* 경력 타임라인 */
+  .timeline{position:relative;padding-left:28px}
+  .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl-item{position:relative;margin-bottom:22px}
+  .tl-item::before{
+    content:"";position:absolute;left:-28px;top:26px;width:16px;height:16px;border-radius:50%;
+    background:var(--bg);border:3px solid var(--accent);
+  }
+  .tl-item .when{font-size:13px;color:var(--accent-2);font-weight:600}
+  .tl-item h4{font-size:17px;font-weight:700;margin:4px 0 6px}
+  .tl-item p{font-size:14px;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tag{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:#c9d1db}
+
+  /* 프로젝트 버튼 */
+  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .proj{
+    position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px;cursor:pointer;
+    transition:transform .08s ease,border-color .15s,box-shadow .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .proj:hover{border-color:var(--accent);box-shadow:0 12px 40px rgba(255,106,26,.12)}
+  .proj:active{transform:scale(.97)}
+  .proj .num{
+    width:56px;height:56px;border-radius:14px;display:grid;place-items:center;
+    font-size:26px;font-weight:800;background:var(--surface-2);border:1px solid var(--line);
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .proj:hover .num{background:var(--accent);border-color:var(--accent);color:#fff}
+  .proj.final .num{background:linear-gradient(135deg,var(--accent),#c2410c);border-color:transparent;color:#fff}
+  .proj h4{font-size:18px;font-weight:700}
+  .proj p{font-size:14px;color:var(--muted);flex:1}
+  .proj .go{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .proj .go svg{transition:transform .15s}
+  .proj:hover .go svg{transform:translateX(4px);color:var(--accent)}
+  .proj .file{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* 클릭 리플 */
+  .ripple{
+    position:absolute;border-radius:50%;transform:scale(0);pointer-events:none;
+    background:rgba(255,255,255,.28);animation:rip .5s ease-out forwards;
+  }
+  @keyframes rip{to{transform:scale(4);opacity:0}}
+
+  /* 페이지 이동 오버레이 */
+  .loader{
+    position:fixed;inset:0;z-index:100;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+    opacity:0;pointer-events:none;transition:opacity .18s;
+  }
+  .loader.on{opacity:1;pointer-events:auto}
+  .loader .bar{width:180px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+  .loader .bar i{display:block;height:100%;width:0;background:var(--accent);animation:load .35s ease-out forwards}
+  @keyframes load{to{width:100%}}
+  .loader span{font-size:14px;color:var(--muted)}
+
+  /* 연락 */
+  .contact{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+    background:linear-gradient(135deg,#1d1410,var(--surface));border-color:#3b2a20}
+  .contact h3{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .contact p{color:var(--muted);font-size:15px;margin-top:4px}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px;text-align:center}
+
+  /* 스크롤 등장 */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.show{opacity:1;transform:none}
+
+  /* 토스트 */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:120;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+    padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* 반응형 */
+  @media (max-width:900px){
+    .profile{grid-template-columns:1fr}
+    .grid-3,.projects{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .menu{display:none}
+    .hero{padding:64px 0 56px}
+    section{padding:52px 0}
+    .grid-3,.projects{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat{padding:12px}
+    .stat b{font-size:20px}
+    .card{padding:22px}
+    .hero-cta .btn{flex:1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#top" class="logo"><span class="dot"></span>KIM KANGMIN</a>
+    <div class="menu">
+      <a href="#about">소개</a>
+      <a href="#work">담당 업무</a>
+      <a href="#career">경력</a>
+      <a href="#projects">프로젝트</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="badge"><span class="live"></span>현대제철 · 고로정비팀</span>
+    <h1>멈추지 않는 고로를 위해,<br><em>전기를 정비합니다.</em></h1>
+    <p class="lead">안녕하세요, 현대제철 고로정비팀에서 전기정비를 담당하고 있는 매니저 김강민입니다. 현장의 안정성과 설비 신뢰성을 높이는 일을 하고 있습니다.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn primary">프로젝트 보기
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="#about" class="btn">자기소개</a>
+    </div>
+  </div>
+</header>
+
+<!-- 소개 -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">About</div>
+      <h2>자기소개</h2>
+    </div>
+    <div class="profile">
+      <div class="card id-card reveal">
+        <div class="avatar">김</div>
+        <div>
+          <h3>김강민</h3>
+          <div class="role">매니저 · 전기정비</div>
+        </div>
+        <div class="meta">
+          <div><span>소속</span><span>현대제철</span></div>
+          <div><span>부서</span><span>고로정비팀</span></div>
+          <div><span>직무</span><span>전기정비</span></div>
+          <div><span>연차</span><span>2년차</span></div>
+        </div>
+      </div>
+      <div class="card intro reveal">
+        <p>고로는 한번 불을 붙이면 수년간 멈추지 않고 가동되는 제철소의 심장입니다. 저는 그 심장이 안정적으로 뛸 수 있도록 고로 설비의 전기 계통을 점검하고 정비하는 일을 하고 있습니다.</p>
+        <p>현장에서 쌓은 정비 경험을 바탕으로, 반복되는 업무를 더 빠르고 정확하게 처리할 수 있는 디지털 도구에도 관심을 갖고 바이브코딩으로 직접 만들어 보고 있습니다.</p>
+        <div class="stats">
+          <div class="stat"><b data-count="2">0</b><span>년차 현장 경력</span></div>
+          <div class="stat"><b>24/7</b><span>연속 가동 설비</span></div>
+          <div class="stat"><b data-count="3">0</b><span>개 프로젝트</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 담당 업무 -->
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Responsibilities</div>
+      <h2>담당 업무</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card task reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h4>전기설비 예방정비</h4>
+        <p>고로 주변 전동기, 배전반, 수변전 설비를 주기적으로 점검해 고장을 사전에 막습니다.</p>
+      </div>
+      <div class="card task reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+        <h4>고장 대응 · 복구</h4>
+        <p>돌발 고장 발생 시 원인을 신속히 찾고 복구해 조업 손실을 최소화합니다.</p>
+      </div>
+      <div class="card task reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <h4>제어 · 계측 관리</h4>
+        <p>PLC, 인버터 등 제어 설비 상태를 관리하고 이상 신호를 모니터링합니다.</p>
+      </div>
+      <div class="card task reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h4>전기 안전관리</h4>
+        <p>작업 전 위험성 평가와 LOTO 절차를 지켜 안전한 정비 환경을 만듭니다.</p>
+      </div>
+      <div class="card task reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
+        <h4>정비 이력 관리</h4>
+        <p>점검·정비 결과를 기록하고 이력을 분석해 다음 정비 계획에 반영합니다.</p>
+      </div>
+      <div class="card task reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <h4>업무 디지털화</h4>
+        <p>바이브코딩으로 현장 업무를 돕는 웹 도구를 직접 만들어 적용해 보고 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 경력 -->
+<section id="career">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Career</div>
+      <h2>주요 경력</h2>
+    </div>
+    <div class="timeline">
+      <div class="card tl-item reveal">
+        <div class="when">2년차 · 현재</div>
+        <h4>고로정비팀 전기정비 담당 매니저</h4>
+        <p>고로 설비 전기 계통의 예방정비와 고장 대응을 맡고 있으며, 반복 업무 개선을 위한 디지털 도구 개발에 도전하고 있습니다.</p>
+        <div class="tags"><span class="tag">예방정비</span><span class="tag">고장 진단</span><span class="tag">PLC</span><span class="tag">바이브코딩</span></div>
+      </div>
+      <div class="card tl-item reveal">
+        <div class="when">1년차</div>
+        <h4>고로정비팀 배치 · 현장 실무 습득</h4>
+        <p>고로 공정과 전기설비 구조를 익히고, 선배들과 함께 정기 점검과 돌발 정비에 참여하며 현장 역량을 쌓았습니다.</p>
+        <div class="tags"><span class="tag">설비 이해</span><span class="tag">전기 안전</span><span class="tag">정기 점검</span></div>
+      </div>
+      <div class="card tl-item reveal">
+        <div class="when">입사</div>
+        <h4>현대제철 입사</h4>
+        <p>신입 교육을 거쳐 고로정비팀 전기정비 직무로 배치되었습니다.</p>
+        <div class="tags"><span class="tag">현대제철</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 프로젝트 -->
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Projects</div>
+      <h2>바이브코딩 프로젝트</h2>
+    </div>
+    <div class="projects">
+      <a href="1.html" class="proj reveal" data-name="바이브코딩 결과물 1">
+        <div class="num">1</div>
+        <h4>바이브코딩 결과물 1</h4>
+        <p>첫 번째 바이브코딩 실습 결과물입니다.</p>
+        <div class="go"><span class="file">1.html</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </a>
+      <a href="2.html" class="proj reveal" data-name="바이브코딩 결과물 2">
+        <div class="num">2</div>
+        <h4>바이브코딩 결과물 2</h4>
+        <p>두 번째 바이브코딩 실습 결과물입니다.</p>
+        <div class="go"><span class="file">2.html</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </a>
+      <a href="3.html" class="proj final reveal" data-name="최종 프로젝트">
+        <div class="num">3</div>
+        <h4>최종 프로젝트</h4>
+        <p>현장 업무에 바로 쓸 수 있도록 완성한 최종 결과물입니다.</p>
+        <div class="go"><span class="file">3.html</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 연락 -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="card contact reveal">
+      <div>
+        <h3>함께 이야기 나눠요</h3>
+        <p>현대제철 고로정비팀 · 김강민 매니저</p>
+      </div>
+      <button class="btn primary" id="copyBtn">이름·소속 복사</button>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 김강민 · Hyundai Steel Blast Furnace Maintenance Team</footer>
+
+<div class="loader" id="loader"><div class="bar"><i></i></div><span id="loaderText">이동 중…</span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  // 클릭 리플 (즉각 반응)
+  document.querySelectorAll('.btn, .proj').forEach(el=>{
+    el.addEventListener('pointerdown',e=>{
+      const r=el.getBoundingClientRect();
+      const s=Math.max(r.width,r.height);
+      const d=document.createElement('span');
+      d.className='ripple';
+      d.style.width=d.style.height=s+'px';
+      d.style.left=(e.clientX-r.left-s/2)+'px';
+      d.style.top=(e.clientY-r.top-s/2)+'px';
+      el.appendChild(d);
+      setTimeout(()=>d.remove(),500);
+    });
+  });
+
+  // 프로젝트 버튼: 짧은 전환 후 이동
+  const loader=document.getElementById('loader');
+  document.querySelectorAll('.proj').forEach(card=>{
+    card.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey) return; // 새 탭 열기 허용
+      e.preventDefault();
+      document.getElementById('loaderText').textContent=card.dataset.name+' 여는 중…';
+      loader.classList.add('on');
+      setTimeout(()=>{location.href=card.getAttribute('href')},350);
+    });
+  });
+  // 뒤로가기로 돌아왔을 때 오버레이 해제
+  window.addEventListener('pageshow',()=>loader.classList.remove('on'));
+
+  // 스크롤 등장 + 숫자 카운트
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(!en.isIntersecting) return;
+      en.target.classList.add('show');
+      en.target.querySelectorAll('[data-count]').forEach(n=>{
+        const end=+n.dataset.count;let v=0;
+        const t=setInterval(()=>{v++;n.textContent=v;if(v>=end)clearInterval(t)},180);
+      });
+      io.unobserve(en.target);
+    });
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // 복사 버튼
+  const toast=document.getElementById('toast');
+  function showToast(msg){toast.textContent=msg;toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),1600)}
+  document.getElementById('copyBtn').addEventListener('click',()=>{
+    const txt='현대제철 고로정비팀 김강민 매니저';
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject())
+      .then(()=>showToast('복사되었습니다 ✓'))
+      .catch(()=>showToast(txt));
+  });
+</script>
+</body>
+</html>
